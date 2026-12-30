@@ -21,8 +21,9 @@ services:
 
   # ── MinIO: Object Storage S3-compatible ───────────────────
   minio:
-    image: quay.io/minio/minio:latest
+    image: bitnamilegacy/minio:latest
     container_name: elt_minio
+    entrypoint: /opt/bitnami/minio/bin/minio
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -43,7 +44,7 @@ services:
 
   # ── MinIO Init: buat bucket otomatis saat pertama kali ────
   minio-init:
-    image: quay.io/minio/mc:latest
+    image: bitnamilegacy/minio-client:latest
     container_name: elt_minio_init
     depends_on:
       minio:

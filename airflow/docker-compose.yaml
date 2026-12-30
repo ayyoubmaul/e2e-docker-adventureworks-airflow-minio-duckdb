@@ -1,6 +1,5 @@
-version: '3'
-x-airflow-common:
-  &airflow-common
+version: "3"
+x-airflow-common: &airflow-common
   image: airflow_image
   environment:
     - AIRFLOW__CORE__EXECUTOR=LocalExecutor
@@ -14,6 +13,8 @@ x-airflow-common:
     - /var/run/docker.sock:/var/run/docker.sock
   # gid 1000 = group pemilik podman.sock di machine (core) — agar
   # user airflow (50000) boleh akses docker API utk exec ke day43-spark
+  # podman machine: sock owner gid = 1000 (core). Docker Desktop/WSL2:
+  # sock group = root → run with DOCKER_SOCK_GID=0 docker compose up
   group_add:
     - "1000"
   # podman VM pakai SELinux — tanpa ini mount docker.sock denied (Errno 13)
@@ -36,7 +37,7 @@ services:
       - ./docker-init-scripts/postgres:/docker-entrypoint-initdb.d:ro
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "5434:5432"
     networks:
       - airflow-net
 
@@ -73,7 +74,7 @@ services:
       - ./docker-init-scripts/mysql:/docker-entrypoint-initdb.d:ro
       - mysqldata:/var/lib/mysql
     networks:
-        - airflow-net
+      - airflow-net
 
 networks:
   airflow-net:
